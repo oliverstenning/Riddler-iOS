@@ -54,6 +54,7 @@
 		A7F07A352B8D50DF0028269E /* RKIconButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7F07A342B8D50DF0028269E /* RKIconButton.swift */; };
 		A7F07A3A2B8D61900028269E /* Pow in Frameworks */ = {isa = PBXBuildFile; productRef = A7F07A392B8D61900028269E /* Pow */; };
 		A7F07A3D2B8D637A0028269E /* Vortex in Frameworks */ = {isa = PBXBuildFile; productRef = A7F07A3C2B8D637A0028269E /* Vortex */; };
+		D909554BD4574C848B595772 /* GoogleUserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = D909554CD4574C848B595772 /* GoogleUserMessagingPlatform */; };
 		F214455927E2694000E8890F /* RKBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = F214455827E2694000E8890F /* RKBackground.swift */; };
 		F214456727E4E5B400E8890F /* RKToast.swift in Sources */ = {isa = PBXBuildFile; fileRef = F214456627E4E5B400E8890F /* RKToast.swift */; };
 		F216F61427B40F7D00DA02D0 /* RiddlerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F216F61327B40F7D00DA02D0 /* RiddlerApp.swift */; };
@@ -165,6 +166,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A7F07A3A2B8D61900028269E /* Pow in Frameworks */,
+				D909554BD4574C848B595772 /* GoogleUserMessagingPlatform in Frameworks */,
 				F23FDD7B27D842B1008C20A3 /* AppTrackingTransparency.framework in Frameworks */,
 				A7F07A3D2B8D637A0028269E /* Vortex in Frameworks */,
 				A7CD09AB2BB1B27F006F71E2 /* PostHog in Frameworks */,
@@ -409,6 +411,7 @@
 			name = Riddler;
 			packageProductDependencies = (
 				A7CE6A9B2B8B776B00FA9169 /* GoogleMobileAds */,
+				D909554CD4574C848B595772 /* GoogleUserMessagingPlatform */,
 				A7F07A392B8D61900028269E /* Pow */,
 				A7F07A3C2B8D637A0028269E /* Vortex */,
 				A7CD09AA2BB1B27F006F71E2 /* PostHog */,
@@ -443,6 +446,7 @@
 			mainGroup = F216F60727B40F7D00DA02D0;
 			packageReferences = (
 				A7CE6A9A2B8B776B00FA9169 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
+				D909554DD4574C848B595772 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */,
 				A7F07A382B8D61900028269E /* XCRemoteSwiftPackageReference "Pow" */,
 				A7F07A3B2B8D637A0028269E /* XCRemoteSwiftPackageReference "Vortex" */,
 				A7CD09A92BB1B27F006F71E2 /* XCRemoteSwiftPackageReference "posthog-ios" */,
@@ -771,7 +775,7 @@
 			repositoryURL = "https://github.com/PostHog/posthog-ios.git";
 			requirement = {
 				kind = exactVersion;
-				version = 3.25.0;
+				version = 4.8.0;
 			};
 		};
 		A7CE6A9A2B8B776B00FA9169 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
@@ -779,7 +783,7 @@
 			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git";
 			requirement = {
 				kind = exactVersion;
-				version = 12.4.0;
+				version = 13.13.0;
 			};
 		};
 		A7F07A382B8D61900028269E /* XCRemoteSwiftPackageReference "Pow" */ = {
@@ -787,7 +791,7 @@
 			repositoryURL = "https://github.com/EmergeTools/Pow.git";
 			requirement = {
 				kind = exactVersion;
-				version = 1.0.5;
+				version = 1.0.6;
 			};
 		};
 		A7F07A3B2B8D637A0028269E /* XCRemoteSwiftPackageReference "Vortex" */ = {
@@ -795,7 +799,15 @@
 			repositoryURL = "https://github.com/twostraws/Vortex";
 			requirement = {
 				kind = exactVersion;
-				version = 1.0.3;
+				version = 1.0.6;
+			};
+		};
+		D909554DD4574C848B595772 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git";
+			requirement = {
+				kind = exactVersion;
+				version = 3.1.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -820,6 +832,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A7F07A3B2B8D637A0028269E /* XCRemoteSwiftPackageReference "Vortex" */;
 			productName = Vortex;
+		};
+		D909554CD4574C848B595772 /* GoogleUserMessagingPlatform */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D909554DD4574C848B595772 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */;
+			productName = GoogleUserMessagingPlatform;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
