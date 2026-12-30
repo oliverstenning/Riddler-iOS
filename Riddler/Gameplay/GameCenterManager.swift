@@ -17,8 +17,8 @@ struct GameCenterManager {
 		}
 	}
 
-	func handleAchiementUpdates(currentAchievements: [String: Double], currentRiddleIndex: Int, lastRiddleStats: RiddleStats) -> [String: Double] {
-		var updatedAchievements = [String: Double]()
+	func updatedAchievements(currentAchievements: [String: Double], currentRiddleIndex: Int, riddleStats: [RiddleStats]) -> [String: Double] {
+		var updatedAchievements = currentAchievements
 
 		let totalRiddlesForAchievement: [AchievementKey: Int] = [
 			.riddles50: 50,
@@ -33,21 +33,23 @@ struct GameCenterManager {
 		// Update riddle-related achievements based on progress
 		for (achievement, totalRiddlesRequired) in totalRiddlesForAchievement {
 			let progress = (Double(currentRiddleIndex) / Double(totalRiddlesRequired)) * 100.0
-			updatedAchievements[achievement.rawValue] = min(progress, 100.0)
+			updatedAchievements[achievement.rawValue] = max(currentAchievements[achievement.rawValue] ?? 0, min(progress, 100.0))
 		}
 
-		// For achievements based on no help or incorrect guesses, set to 100 if criteria met, else 0
-		updatedAchievements[AchievementKey.under5Minutes.rawValue] = lastRiddleStats.timeTaken < 300 ? 100.0 : 0.0
-		updatedAchievements[AchievementKey.noHelp.rawValue] = lastRiddleStats.hintsUsed == 0 ? 100.0 : 0.0
-		updatedAchievements[AchievementKey.noHelp.rawValue] = lastRiddleStats.incorrectGuesses == 0 ? 100.0 : 0.0
+		if riddleStats.contains(where: { $0.timeTaken < 300 }) {
+			updatedAchievements[AchievementKey.under5Minutes.rawValue] = 100
+		}
+		// Older builds stored first-try results under no_help. Rebuild it from completed riddles.
+		if !riddleStats.isEmpty {
+			updatedAchievements[AchievementKey.noHelp.rawValue] = riddleStats.contains { $0.hintsUsed == 0 } ? 100 : 0
+		}
+		if riddleStats.contains(where: { $0.incorrectGuesses == 0 }) {
+			updatedAchievements[AchievementKey.firstTry.rawValue] = 100
+		}
 
 		handleNewAchievements(currentAchievements: currentAchievements, updatedAchievements: updatedAchievements)
 		reportAchievements(updatedAchievements)
 		return updatedAchievements
-	}
-
-	func setCurrentAchievements(_ currentAchievements: [String: Double]) {
-		reportAchievements(currentAchievements)
 	}
 
 	// MARK: Private
@@ -92,9 +94,9 @@ struct GameCenterManager {
 			let achievementsToReport = storedAchievements.compactMap { achievementId, percentComplete -> GKAchievement? in
 				guard percentComplete != 0 else { return nil }
 
-				// Only create a GKAchievement object if the local and remote achievements don't match
-				if let remotePercentComplete = remoteAchievementsDict[achievementId], remotePercentComplete == percentComplete {
-					return nil // This achievement matches the remote one; no need to report it
+				// Only submit progress that improves the remote value.
+				if let remotePercentComplete = remoteAchievementsDict[achievementId], remotePercentComplete >= percentComplete {
+					return nil
 				}
 
 				let achievementToUpdate = GKAchievement(identifier: achievementId)
