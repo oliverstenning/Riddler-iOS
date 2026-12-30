@@ -17,7 +17,7 @@ enum AppSetupManager {
 	private static func setupPostHog() {
 		// Omitted from public repo
 		guard let postHogApiKey = Config.postHogApiKey, let postHogHost = Config.postHogHost else { return }
-		let config = PostHogConfig(apiKey: postHogApiKey, host: postHogHost)
+		let config = PostHogConfig(projectToken: postHogApiKey, host: postHogHost)
 		PostHogSDK.shared.setup(config)
 		Analytics.shared.addConnector(PostHogAnalyticsConnector())
 	}

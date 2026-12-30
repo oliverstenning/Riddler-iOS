@@ -23,7 +23,7 @@ struct SettingsView: View {
 						action: privacyPolicyTapped
 					)
 
-					if UMPConsentInformation.sharedInstance.privacyOptionsRequirementStatus == .required {
+					if ConsentInformation.shared.privacyOptionsRequirementStatus == .required {
 						RKButton(
 							title: "Update privacy",
 							icon: Image(systemName: "rectangle.and.pencil.and.ellipsis"),
