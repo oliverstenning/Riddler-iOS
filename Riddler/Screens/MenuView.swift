@@ -43,12 +43,14 @@ struct MenuView: View {
 								RKIconButton(icon: Image(systemName: "gearshape"), size: .large, action: settingsTapped)
 							}
 						}
-						.opacity(startupManager.startupStep == .complete ? 1 : 0)
+						.opacity(isMenuReady ? 1 : 0)
+						.allowsHitTesting(isMenuReady)
+						.accessibilityHidden(!isMenuReady)
 
 						ProgressView()
 							.controlSize(.large)
 							.tint(RKColors.accent.swiftUIColor)
-							.opacity(startupManager.startupStep != .complete ? 1 : 0)
+							.opacity(isMenuReady ? 0 : 1)
 					}
 
 					Spacer()
@@ -61,7 +63,9 @@ struct MenuView: View {
 				case .adsConsent:
 					UMPConsentView(failure: handleUMPError, completion: handleUMPConsent)
 				case .complete:
-					EmptyView()
+					if gameCenterSheetAfterAuth != nil {
+						GKAuthenticationView(failed: handleGKError, authenticated: handleGKAuthentication)
+					}
 				}
 			}
 			.ignoresSafeArea(.all)
@@ -79,11 +83,11 @@ struct MenuView: View {
 					SettingsView()
 				}
 			}
-			.sheet(isPresented: $showLeaderboard) {
-				GKLeaderboardView()
-			}
-			.sheet(isPresented: $showAchievements) {
-				GKAchievementsView()
+			.sheet(item: $gameCenterSheet) { sheet in
+				switch sheet {
+				case .achievements: GKAchievementsView()
+				case .leaderboard: GKLeaderboardView()
+				}
 			}
 			.alert("Unable to login to Game Center", isPresented: $showGKError) {
 				Button("OK", role: .cancel) {}
@@ -95,11 +99,20 @@ struct MenuView: View {
 
 	// MARK: Private
 
-	@State private var showAchievements = false
-	@State private var showLeaderboard = false
-	@State private var showAchievementsAfterAuth = false
-	@State private var showLeaderboardAfterAuth = false
+	private enum GameCenterSheet: Identifiable {
+		case achievements
+		case leaderboard
+
+		var id: Self { self }
+	}
+
+	@State private var gameCenterSheet: GameCenterSheet?
+	@State private var gameCenterSheetAfterAuth: GameCenterSheet?
 	@State private var showGKError = false
+
+	private var isMenuReady: Bool {
+		startupManager.startupStep == .complete && gameCenterSheetAfterAuth == nil
+	}
 
 	private func startTapped() {
 		Analytics.shared.event(.tapStart())
@@ -113,33 +126,40 @@ struct MenuView: View {
 
 	private func leaderboardTapped() {
 		Analytics.shared.event(.tapLeaderboard())
-		if !GKManager.shared.isAuthenticated {
-			startupManager.startupStep = .gameCenter
-			showLeaderboardAfterAuth = true
-		} else {
-			showLeaderboard = true
-		}
+		openGameCenter(.leaderboard)
 	}
 
 	private func achievementsTapped() {
 		Analytics.shared.event(.tapAchievements())
-		if !GKManager.shared.isAuthenticated {
-			startupManager.startupStep = .gameCenter
-			showAchievementsAfterAuth = true
+		openGameCenter(.achievements)
+	}
+
+	private func openGameCenter(_ sheet: GameCenterSheet) {
+		if GKManager.shared.isAuthenticated {
+			gameCenterSheet = sheet
 		} else {
-			showAchievements = true
+			gameCenterSheetAfterAuth = sheet
 		}
 	}
 
-	private func handleGKAuthentication(player: GKPlayer) {
-		GKManager.shared.isAuthenticated = true
+	private func handleGKAuthentication(player _: GKPlayer) {
+		guard startupManager.startupStep == .gameCenter || gameCenterSheetAfterAuth != nil else { return }
 		game.handleGameCenterAuthenticated()
-		startupManager.handleGameCenterComplete()
+		if startupManager.startupStep == .gameCenter {
+			startupManager.handleGameCenterComplete()
+		} else {
+			gameCenterSheet = gameCenterSheetAfterAuth
+			gameCenterSheetAfterAuth = nil
+		}
 	}
 
-	private func handleGKError(error: Error) {
+	private func handleGKError(error _: Error) {
+		guard startupManager.startupStep == .gameCenter || gameCenterSheetAfterAuth != nil else { return }
 		showGKError = true
-		startupManager.handleGameCenterComplete()
+		gameCenterSheetAfterAuth = nil
+		if startupManager.startupStep == .gameCenter {
+			startupManager.handleGameCenterComplete()
+		}
 	}
 
 	private func handleUMPConsent() {

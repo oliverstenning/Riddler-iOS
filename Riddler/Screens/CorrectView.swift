@@ -8,6 +8,7 @@ struct CorrectView: View {
 	// MARK: Internal
 
 	@EnvironmentObject var game: GameplayManager
+	let result: CorrectResult
 
 	var body: some View {
 		VStack {
@@ -38,12 +39,12 @@ struct CorrectView: View {
 				HStack {
 					Text("Guesses:")
 					Spacer()
-					Text(String((game.player.riddleStats.last?.incorrectGuesses ?? 0) + 1))
+					Text(String(result.stats.totalGuesses))
 				}
 				HStack {
 					Text("Time:")
 					Spacer()
-					Text(game.player.riddleStats.last?.formattedTimeTaken ?? "0 sec")
+					Text(result.stats.formattedTimeTaken)
 				}
 			}
 			.font(RKFonts.Abel.regular.swiftUIFont(fixedSize: 30))
@@ -64,7 +65,6 @@ struct CorrectView: View {
 		.background(RKBackground(isDark: false))
 		.onAppear {
 			showTickAnimation = true
-			game.correctAppeared()
 		}
 		.sheet(isPresented: $showSuggestBottomSheet) {
 			RKBottomSheetPrompt(
@@ -95,7 +95,7 @@ struct CorrectView: View {
 	func pressDialogSuggest() {
 		Analytics.shared.event(.tapSuggestAnswer())
 		showSuggestBottomSheet = false
-		if let url = URL(string: "mailto:suggest@rddle.me?subject=I%20have%20a%20valid%20answer%20on%20riddle%20%23\(game.player.currentRiddleIndex)") {
+		if let url = URL(string: "mailto:suggest@rddle.me?subject=I%20have%20a%20valid%20answer%20on%20riddle%20%23\(result.riddleNumber)") {
 			UIApplication.shared.open(url)
 		}
 	}
@@ -115,7 +115,7 @@ struct CorrectView: View {
 
 struct CorrectView_Previews: PreviewProvider {
 	static var previews: some View {
-		CorrectView()
+		CorrectView(result: CorrectResult(riddleNumber: 1, stats: RiddleStats(startTime: Date(), incorrectGuesses: 0, hintsUsed: 0)))
 			.environmentObject(GameplayManager(storageManager: PreviewStorageManager()))
 	}
 }

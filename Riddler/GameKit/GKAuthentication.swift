@@ -1,7 +1,6 @@
 import Combine
 import Foundation
 import GameKit
-import os.log
 
 public final class GKAuthentication: NSObject, GKLocalPlayerListener {
 
@@ -39,11 +38,6 @@ public final class GKAuthentication: NSObject, GKLocalPlayerListener {
 			return
 		}
 
-		if let authenticationError {
-			failed(authenticationError)
-			return
-		}
-
 		GKLocalPlayer.local.authenticateHandler = { viewController, error in
 			if GKLocalPlayer.local.isAuthenticated {
 				authenticated(GKLocalPlayer.local)
@@ -55,18 +49,9 @@ public final class GKAuthentication: NSObject, GKLocalPlayerListener {
 				return
 			}
 
-			if let error {
-				Logger.gameCenter.error("Authentication failed with error: \(error.localizedDescription)")
-				self.authenticationError = error
-				failed(error)
-				return
-			}
+			failed(error ?? GKError(.notAuthenticated))
 		}
 	}
-
-	// MARK: Internal
-
-	private(set) var authenticationError: Error?
 
 	// MARK: Fileprivate
 

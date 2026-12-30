@@ -13,6 +13,13 @@ enum NavigationRoute {
 	case settings
 }
 
+struct CorrectResult: Identifiable {
+	let riddleNumber: Int
+	let stats: RiddleStats
+
+	var id: Int { riddleNumber }
+}
+
 // MARK: - GameplayManager
 
 final class GameplayManager: ObservableObject {
@@ -37,7 +44,7 @@ final class GameplayManager: ObservableObject {
 	@Published var navigationPath = NavigationPath()
 	@Published var player: Player
 
-	@Published var showCorrect = false
+	@Published var correctResult: CorrectResult?
 	@Published var showVictoryStats = false
 
 	@Published var showAchievementToast = false
@@ -78,9 +85,7 @@ final class GameplayManager: ObservableObject {
 	}
 
 	var victoryStats: [DisplayStat] {
-		let stats = statsMapper.mapVictoryStats(for: player)
-		Analytics.shared.event(.stats(stats))
-		return stats
+		statsMapper.mapVictoryStats(for: player)
 	}
 
 	// MARK: - Menu
@@ -103,34 +108,12 @@ final class GameplayManager: ObservableObject {
 	// MARK: - Riddle
 
 	func checkAnswer() {
+		guard correctResult == nil, let currentRiddle else { return }
 		Analytics.shared.event(.tapEnterAnswer())
 		let answer = answerString.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
-		let isCorrectAnswer = riddles[player.currentRiddleIndex].answers.contains(answer)
+		let isCorrectAnswer = currentRiddle.answers.contains(answer)
 		Logger.gameplay.info("Entered: \(answer), Is correct: \(isCorrectAnswer)")
 		isCorrectAnswer ? handleCorrectGuess(answer) : handleIncorrectGuess(answer)
-		storageManager.savePlayer(player)
-	}
-
-	func correctAppeared() {
-		answerString = ""
-
-		player.riddleStats.append(.init(
-			startTime: player.currentRiddleStartTime,
-			incorrectGuesses: player.currentRiddleIncorrectGuesses,
-			hintsUsed: player.currentRiddleHintsUsed
-		))
-
-		withAnimation(.easeInOut(duration: 1.0)) {
-			player.currentRiddleIndex += 1
-			player.currentRiddleStartTime = Date()
-			player.currentRiddleIncorrectGuesses = 0
-			player.currentRiddleHintsUsed = 0
-		}
-
-		gameCenterManager.updateLeaderboard(newScore: riddleLeaderboardScore)
-		updateAchievements()
-
-		storageManager.savePlayer(player)
 	}
 
 	func correctDismissed() {
@@ -165,6 +148,7 @@ final class GameplayManager: ObservableObject {
 		if playerHasHints {
 			player.currentRiddleHintsUsed += 1
 			player.hintsAvailable -= 1
+			storageManager.savePlayer(player)
 			Logger.gameplay.info("Player used a hint")
 		}
 	}
@@ -186,6 +170,7 @@ final class GameplayManager: ObservableObject {
 
 	func victoryStatsTapped() {
 		Analytics.shared.event(.tapOpenStats())
+		Analytics.shared.event(.stats(victoryStats))
 		showVictoryStats = true
 	}
 
@@ -265,12 +250,33 @@ final class GameplayManager: ObservableObject {
 	}
 
 	private var riddleLeaderboardScore: Int {
-		min(riddles.count, player.currentRiddleIndex + 1)
+		min(riddles.count, player.currentRiddleIndex)
 	}
 
 	private func handleCorrectGuess(_ guess: String) {
-		Analytics.shared.event(.correctGuess(guess, riddleNumber: player.currentRiddleIndex + 1))
-		showCorrect = true
+		let riddleNumber = player.currentRiddleIndex + 1
+		Analytics.shared.event(.correctGuess(guess, riddleNumber: riddleNumber))
+		let stats = RiddleStats(
+			startTime: player.currentRiddleStartTime,
+			incorrectGuesses: player.currentRiddleIncorrectGuesses,
+			hintsUsed: player.currentRiddleHintsUsed
+		)
+
+		var updatedPlayer = player
+		updatedPlayer.riddleStats.append(stats)
+		updatedPlayer.currentRiddleIndex = riddleNumber
+		updatedPlayer.currentRiddleStartTime = stats.endTime
+		updatedPlayer.currentRiddleIncorrectGuesses = 0
+		updatedPlayer.currentRiddleHintsUsed = 0
+		withAnimation(.easeInOut(duration: 1.0)) {
+			player = updatedPlayer
+		}
+		answerString = ""
+
+		updateAchievements()
+		storageManager.savePlayer(player)
+		gameCenterManager.updateLeaderboard(newScore: riddleLeaderboardScore)
+		correctResult = CorrectResult(riddleNumber: riddleNumber, stats: stats)
 	}
 
 	private func handleIncorrectGuess(_ guess: String) {

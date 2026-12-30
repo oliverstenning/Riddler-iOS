@@ -65,8 +65,8 @@ struct RiddleView: View {
 				VictoryView()
 			}
 		}
-		.sheet(isPresented: $game.showCorrect, onDismiss: game.correctDismissed) {
-			CorrectView()
+		.sheet(item: $game.correctResult, onDismiss: game.correctDismissed) { result in
+			CorrectView(result: result)
 		}
 		.frame(maxWidth: .infinity, maxHeight: .infinity)
 		.background(RKBackground(isDark: true))
