@@ -42,10 +42,12 @@ struct SettingsView: View {
 
 				Spacer()
 
-				Text("v1.4.0")
-					.font(.custom("Abel-Regular", size: 20))
-					.foregroundStyle(RKColors.accent.swiftUIColor)
-					.onTapGesture(count: 5, perform: openDebugMenuTapped)
+				if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
+					Text("v\(version)")
+						.font(.custom("Abel-Regular", size: 20))
+						.foregroundStyle(RKColors.accent.swiftUIColor)
+						.onTapGesture(count: 5, perform: openDebugMenuTapped)
+				}
 			}
 
 			if showPrivacyForm {

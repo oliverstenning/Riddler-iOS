@@ -19,21 +19,15 @@ struct PlayerV2: Codable {
 	}
 
 	init(playerV1: PlayerV1) {
-		currentRiddleIndex = playerV1.riddle
+		currentRiddleIndex = playerV1.riddle + (playerV1.completed ? 1 : 0)
 		hintsAvailable = playerV1.hints
 
-		var editedRiddleStats = playerV1.riddleStats.map { RiddleStats(legacyRiddleStats: $0) }.compactMap { $0 }
-		if let lastRiddleStat = editedRiddleStats.popLast() {
-			currentRiddleStartTime = lastRiddleStat.startTime
-			currentRiddleHintsUsed = lastRiddleStat.hintsUsed
-			currentRiddleIncorrectGuesses = lastRiddleStat.incorrectGuesses
-		} else {
-			currentRiddleStartTime = Date()
-			currentRiddleHintsUsed = 0
-			currentRiddleIncorrectGuesses = 0
-		}
+		let currentStats = playerV1.completed ? nil : playerV1.riddleStats[safeIndex: currentRiddleIndex]
+		currentRiddleStartTime = currentStats?.startTime ?? Date()
+		currentRiddleHintsUsed = currentStats?.hintsUsed ?? 0
+		currentRiddleIncorrectGuesses = currentStats?.incorrectGuesses ?? 0
 
-		riddleStats = editedRiddleStats
+		riddleStats = Array(playerV1.riddleStats.prefix(max(0, currentRiddleIndex)))
 		achievements = playerV1.achievements.mapValues { isAchieved in
 			isAchieved ? 100.0 : 0.0
 		}

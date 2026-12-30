@@ -13,6 +13,8 @@ class GKManager {
 
 	static let shared = GKManager()
 
-	var isAuthenticated: Bool = false
+	var isAuthenticated: Bool {
+		GKLocalPlayer.local.isAuthenticated
+	}
 
 }

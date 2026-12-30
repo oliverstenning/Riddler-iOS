@@ -18,20 +18,24 @@ class GKAuthenticationViewController: UIViewController {
 		fatalError("init(coder:) has not been implemented")
 	}
 
-	override func viewWillAppear(_ animated: Bool) {
-		super.viewWillAppear(animated)
-		GKAuthentication.shared.authenticate { authenticationViewController in
-			self.add(authenticationViewController)
-		} failed: { error in
+	override func viewDidAppear(_ animated: Bool) {
+		super.viewDidAppear(animated)
+		guard !hasStartedAuthentication else { return }
+		hasStartedAuthentication = true
+
+		GKAuthentication.shared.authenticate { [weak self] authenticationViewController in
+			self?.add(authenticationViewController)
+		} failed: { [weak self] error in
 			Logger.gameCenter.error("Authentication failed with error: \(error.localizedDescription)")
-			self.failed(error)
-		} authenticated: { player in
+			self?.failed(error)
+		} authenticated: { [weak self] player in
 			Logger.gameCenter.info("Played authenticated \(player.displayName)")
-			self.authenticated(player)
+			self?.authenticated(player)
 		}
 	}
 
 	override func viewWillDisappear(_ animated: Bool) {
+		super.viewWillDisappear(animated)
 		removeAll()
 	}
 
@@ -39,5 +43,7 @@ class GKAuthenticationViewController: UIViewController {
 
 	let failed: (Error) -> Void
 	let authenticated: (GKLocalPlayer) -> Void
+
+	private var hasStartedAuthentication = false
 
 }

@@ -19,15 +19,6 @@ struct RiddleStats: Codable {
 		self.hintsUsed = hintsUsed
 	}
 
-	init?(legacyRiddleStats: RiddleStats) {
-		let timeDiff = legacyRiddleStats.endTime.timeIntervalSinceReferenceDate - legacyRiddleStats.startTime.timeIntervalSinceReferenceDate
-		guard timeDiff.magnitude > 1 else { return nil }
-		startTime = legacyRiddleStats.startTime
-		endTime = legacyRiddleStats.endTime
-		incorrectGuesses = legacyRiddleStats.incorrectGuesses
-		hintsUsed = legacyRiddleStats.hintsUsed
-	}
-
 	// MARK: Internal
 
 	let startTime: Date
