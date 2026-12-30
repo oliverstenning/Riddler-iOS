@@ -94,7 +94,9 @@ final class GameplayManager: ObservableObject {
 	}
 
 	func handleGameCenterAuthenticated() {
-		gameCenterManager.setCurrentAchievements(player.achievements)
+		if updateAchievements() {
+			storageManager.savePlayer(player)
+		}
 		gameCenterManager.updateLeaderboard(newScore: riddleLeaderboardScore)
 	}
 
@@ -125,16 +127,8 @@ final class GameplayManager: ObservableObject {
 			player.currentRiddleHintsUsed = 0
 		}
 
-		
 		gameCenterManager.updateLeaderboard(newScore: riddleLeaderboardScore)
-		if let lastRiddleStats = player.riddleStats.last {
-			let updatedAchievements = gameCenterManager.handleAchiementUpdates(
-				currentAchievements: player.achievements,
-				currentRiddleIndex: player.currentRiddleIndex,
-				lastRiddleStats: lastRiddleStats
-			)
-			player.achievements = updatedAchievements
-		}
+		updateAchievements()
 
 		storageManager.savePlayer(player)
 	}
@@ -258,6 +252,18 @@ final class GameplayManager: ObservableObject {
 		}
 	}
 	
+	@discardableResult
+	private func updateAchievements() -> Bool {
+		let achievements = gameCenterManager.updatedAchievements(
+			currentAchievements: player.achievements,
+			currentRiddleIndex: player.currentRiddleIndex,
+			riddleStats: player.riddleStats
+		)
+		guard achievements != player.achievements else { return false }
+		player.achievements = achievements
+		return true
+	}
+
 	private var riddleLeaderboardScore: Int {
 		min(riddles.count, player.currentRiddleIndex + 1)
 	}
